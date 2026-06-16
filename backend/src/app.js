@@ -1,49 +1,21 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import parqueoRoutes from "./routes/parqueo.routes.js"
 dotenv.config();
+
 const NAME=process.env.SERVER_NAME;
 const VERSION=process.env.SERVER_VERSION;
 const DESCRIPTION=process.env.SERVER_DESCRIPTION;
 const PORT=process.env.SERVER_PORT || 4000;
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 app.get("/", (req, res)=>{
     res.json({name:NAME,version:VERSION,descripcion:DESCRIPTION,puerto:PORT});
 });
-app.post('/api/parqueo/calcular', (req, res) => {
-    const { placa, tipo, horas, minutos } = req.body;
-    if (!placa || placa.trim()=="") {
-        return res.status(400).json({ error: 'La placa es requerida' });
-    }
-    if(!tipo || tipo !=="carro" && tipo !=="moto"){
-        return res.status(400).json({ error: 'El tipo debe ser carro o moto' });
-    }
-    if (Number.isNaN(horas) || horas < 0) {
-        return res.status(400).json({ error: 'Las horas deben ser un numero valido mayor o igual a cero' });
-    }
-
-    if (Number.isNaN(minutos) || minutos < 0 || minutos >= 59) {
-        return res.status(400).json({ error: 'Los minutos deben ser un numero valido mayor o igual a cero' });
-    }
-    const tarifa = tipo ==="carro"? 1200:500;
-    let h=Number(horas);
-    let m=Number(minutos);
-
-    if(m>5) h++;
-
-    const total = h*tarifa;
-
-    res.json({ 
-        placa:placa,
-        tipo:tipo,
-        tarifa: tarifa,
-        tiempoUso:horas +":"+ minutos,
-        horasCobradas:h,
-        total:total
-     });
-});
+app.use("/api/parqueo",parqueoRoutes);
 
 app.listen(PORT,()=>{
     console.log(`Nombre: ${NAME} Version: ${VERSION} - ${DESCRIPTION} Servidor ejecutandose en puerto: ${PORT}`);
